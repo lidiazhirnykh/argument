@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Управленческая разминка: Убеди меня за 30 секунд</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкая имитация киоска, не мешает тексту */
+        }
+
+        body {
+            background-color: #505F6E;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        /* основной контейнер с игровой карточкой */
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background-color: #E0EEF0;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.5);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* шапка с цветом акцента */
+        .game-header {
+            background-color: #EA0029;
+            padding: 20px 32px;
+            color: white;
+        }
+
+        .game-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .game-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 6px;
+        }
+
+        /* панель управления тренера */
+        .trainer-panel {
+            background-color: #C1D8DA;
+            padding: 20px 28px;
+            border-bottom: 2px solid #b0c7c9;
+        }
+
+        .participant-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .input-group {
+            flex: 2;
+            min-width: 240px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #2c3e3f;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .names-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 28px;
+            background: white;
+            font-size: 1rem;
+            font-family: inherit;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .btn {
+            background-color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-family: inherit;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: #EA0029;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary:hover {
+            background-color: #c70024;
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background-color: #E0EEF0;
+            border: 1px solid #505F6E;
+        }
+
+        .reset-btn {
+            background-color: #505F6E;
+            color: white;
+        }
+
+        /* Игровая арена (то, что видят участники) */
+        .game-arena {
+            padding: 36px 32px 48px;
+            text-align: center;
+            background: #E0EEF0;
+        }
+
+        .participant-turn {
+            background: white;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #EA0029;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .situation-card {
+            background: white;
+            border-radius: 36px;
+            padding: 32px 24px;
+            margin: 16px 0 28px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(80,95,110,0.2);
+        }
+
+        .situation-text {
+            font-size: 1.7rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #1f2e33;
+        }
+
+        .role-badge {
+            background: #E0EEF0;
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #505F6E;
+            margin-bottom: 18px;
+        }
+
+        .timer-area {
+            margin: 20px 0 10px;
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: 4px;
+            background: #1f2e33;
+            display: inline-block;
+            padding: 12px 40px;
+            border-radius: 80px;
+            color: #E0EEF0;
+            box-shadow: inset 0 -2px 0 #3f5158, 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: #505F6E;
+            color: white;
+            border: none;
+            font-size: 1rem;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .action-btn.start {
+            background: #2a7f6e;
+        }
+        .action-btn.stop {
+            background: #EA0029;
+        }
+
+        .next-btn {
+            background: #EA0029;
+            color: white;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+            box-shadow: 0 4px 0 #8f001b;
+            transition: 0.07s linear;
+        }
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8f001b;
+        }
+
+        .status-msg {
+            font-size: 0.9rem;
+            margin-top: 20px;
+            background: #C1D8DA;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 28px;
+            color: #1f2e33;
+        }
+
+        footer {
+            background: #C1D8DA;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #3f5559;
+        }
+
+        @media (max-width: 650px) {
+            .situation-text { font-size: 1.2rem; }
+            .timer-display { font-size: 3rem; padding: 8px 20px; }
+            .game-arena { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+    <div class="game-header">
+        <h1>⚡ Убеди меня за 30 секунд</h1>
+        <p>Тренер запускает ситуацию → участник аргументирует → честный таймер</p>
+    </div>
+
+    <div class="trainer-panel">
+        <div class="participant-section">
+            <div class="input-group">
+                <label>📋 ИМЕНА УЧАСТНИКОВ (через запятую или с новой строки)</label>
+                <textarea id="namesInput" rows="2" class="names-input" placeholder="Например: Анна, Дмитрий, Елена, Сергей, Ольга, Максим, Ирина, Андрей, Татьяна, Виктор"></textarea>
+                <div style="font-size:12px; margin-top:6px; color:#3f5559;">От 5 до 10 человек. Пробелы и переносы — не страшно.</div>
+            </div>
+            <div class="button-group">
+                <button id="loadBtn" class="btn btn-primary">👥 Загрузить участников</button>
+                <button id="resetGameBtn" class="btn reset-btn">🔄 Сбросить игру</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-arena" id="arena">
+        <div id="turnIndicator" class="participant-turn">🎤 Ожидание старта</div>
+        <div class="situation-card">
+            <div id="roleBadge" class="role-badge">🎲 Ситуация</div>
+            <div id="situationText" class="situation-text">Нажмите «Загрузить участников»<br>и выберите «Следующий участник»</div>
+        </div>
+
+        <div class="timer-area">
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-controls">
+                <button id="startTimerBtn" class="action-btn start">▶ Запустить таймер (30 сек)</button>
+                <button id="stopTimerBtn" class="action-btn stop">⏹ Остановить</button>
+            </div>
+        </div>
+
+        <button id="nextParticipantBtn" class="next-btn">🎲 СЛЕДУЮЩИЙ УЧАСТНИК + НОВАЯ СИТУАЦИЯ</button>
+        <div id="statusMsg" class="status-msg">⚙️ Готов к работе. Введите имена → Загрузить.</div>
+    </div>
+    <footer>
+        🎯 Тренер демонстрирует экран. Нажмите «Следующий участник» — выпадет случайная роль. Запустите таймер, участник говорит 30 секунд.
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // НОВЫЙ СПИСОК СИТУАЦИЙ (10 штук, строго по запросу)
+    const SITUATIONS = [
+        { role: "👔 Руководитель отдела", text: "Вы — руководитель отдела. Убедите своего сотрудника добровольно выйти на работу в субботу без оплаты, потому что «так надо для общего результата»." },
+        { role: "🤝 Коллега из смежного отдела", text: "Вы — коллега из смежного отдела. Убедите меня взять на себя вашу срочную задачу, хотя у меня самого горит план." },
+        { role: "📊 Подчинённый", text: "Вы — мой подчинённый. Убедите меня дать вам премию, хотя план отделом не выполнен (но вы лично старались)." },
+        { role: "🧑‍💼 Руководитель отдела", text: "Вы — руководитель отдела. Убедите меня не увольняться, хотя я уже нашёл другое место с зарплатой на 30% выше." },
+        { role: "🎓 Руководитель отдела", text: "Вы — руководитель отдела. Убедите своего начальника выделить бюджет на обучение команды, которого нет в плане и не было изначально заложено в бюджете." },
+        { role: "📉 Подчинённый", text: "Вы — подчинённый. Убедите начальника пересмотреть вам KPI в сторону понижения, потому что «рынок изменился и план на ваш взгляд нереальный»." },
+        { role: "👥 Руководитель отдела", text: "Вы — руководитель отдела. Убедите свою команду добровольно остаться на 2 часа после работы, чтобы сдать проект в срок (без доплат)." },
+        { role: "🤲 Руководитель отдела", text: "Вы — руководитель отдела. Убедите сотрудника сделать работу за другого сотрудника, потому что он не успевает закончить из-за больничного." },
+        { role: "📈 Начальник", text: "Вы — мой начальник. Убедите меня (руководителя среднего звена) взять под управление ещё один отдел без повышения зарплаты, потому что «так надо компании»." },
+        { role: "💍 Руководитель отдела", text: "Вы — руководитель отдела. Убедите подчиненного не переходить в другой отдел, куда он хочет перевестись, т.к. там работает его невеста (должность и зарплата примерно равны текущим)." }
+    ];
+
+    // Хранилище
+    let participants = [];       
+    let currentIndex = 0;       
+    let currentSituation = null; 
+    let timerInterval = null;
+    let secondsLeft = 0;
+    let isRunning = false;
+
+    // DOM элементы
+    const namesInput = document.getElementById('namesInput');
+    const loadBtn = document.getElementById('loadBtn');
+    const resetGameBtn = document.getElementById('resetGameBtn');
+    const turnIndicator = document.getElementById('turnIndicator');
+    const roleBadge = document.getElementById('roleBadge');
+    const situationText = document.getElementById('situationText');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const stopTimerBtn = document.getElementById('stopTimerBtn');
+    const nextParticipantBtn = document.getElementById('nextParticipantBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Вспомогательные функции
+    function formatTime(sec) {
+        if (sec < 0) sec = 0;
+        const mins = Math.floor(sec / 60);
+        const remainSec = sec % 60;
+        return `${mins.toString().padStart(2, '0')}:${remainSec.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+        if (timerDisplay) timerDisplay.innerText = formatTime(secondsLeft);
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        isRunning = false;
+    }
+
+    function startTimer(seconds = 30) {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        secondsLeft = seconds;
+        updateTimerDisplay();
+        isRunning = true;
+        
+        timerInterval = setInterval(() => {
+            if (secondsLeft <= 1) {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+                secondsLeft = 0;
+                updateTimerDisplay();
+                statusMsg.innerText = '⏰ Время вышло! Отличная попытка. Переходим к следующему?';
+            } else {
+                secondsLeft--;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    function getRandomSituation() {
+        const randomIndex = Math.floor(Math.random() * SITUATIONS.length);
+        return { ...SITUATIONS[randomIndex] };
+    }
+
+    function updateDisplay() {
+        if (!participants.length) {
+            turnIndicator.innerText = '👥 Нет участников';
+            roleBadge.innerText = '⚙️ Ожидание';
+            situationText.innerText = 'Загрузите список участников и нажмите "Следующий участник"';
+            return;
+        }
+        
+        if (currentIndex >= participants.length) {
+            turnIndicator.innerText = '🏁 Все участники выступили! Нажмите "Сброс" или загрузите заново.';
+            roleBadge.innerText = '🎉 Финиш';
+            situationText.innerText = 'Поздравляем! Разминка завершена. Обсудите аргументы.';
+            return;
+        }
+        
+        const currentName = participants[currentIndex];
+        turnIndicator.innerHTML = `🎤 Сейчас выступает: <strong style="color:#EA0029">${currentName}</strong>`;
+        
+        if (currentSituation) {
+            roleBadge.innerText = currentSituation.role;
+            situationText.innerText = currentSituation.text;
+        } else {
+            const fresh = getRandomSituation();
+            currentSituation = fresh;
+            roleBadge.innerText = fresh.role;
+            situationText.innerText = fresh.text;
+        }
+    }
+
+    function refreshSituationForCurrent() {
+        if (!participants.length) return false;
+        if (currentIndex >= participants.length) return false;
+        currentSituation = getRandomSituation();
+        updateDisplay();
+        stopTimer();
+        secondsLeft = 30;
+        updateTimerDisplay();
+        statusMsg.innerText = `🎲 Новая ситуация для ${participants[currentIndex]}. Запустите таймер (30 сек)`;
+        return true;
+    }
+
+    function nextParticipant() {
+        if (!participants.length) {
+            statusMsg.innerText = '❌ Сначала загрузите участников (от 5 до 10)';
+            return;
+        }
+        
+        stopTimer();
+        
+        if (currentIndex < participants.length) {
+            currentIndex++;
+        }
+        
+        if (currentIndex >= participants.length) {
+            updateDisplay();
+            statusMsg.innerText = '🏆 Разминка завершена! Нажмите "Сбросить игру" для нового круга.';
+            currentSituation = null;
+            return;
+        }
+        
+        currentSituation = getRandomSituation();
+        secondsLeft = 30;
+        updateTimerDisplay();
+        updateDisplay();
+        statusMsg.innerText = `👉 Ход передан: ${participants[currentIndex]}. Запустите таймер и пусть убеждает!`;
+        isRunning = false;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    
+    function loadParticipants() {
+        let raw = namesInput.value;
+        if (!raw.trim()) {
+            statusMsg.innerText = '⚠️ Введите имена участников (минимум 3, лучше 5–10)';
+            return false;
+        }
+        let namesArray = raw.split(/[,\n;]+/).map(s => s.trim()).filter(s => s.length > 0);
+        if (namesArray.length < 2) {
+            statusMsg.innerText = '❌ Нужно минимум 2–3 участника для динамики, но лучше от 5 до 10.';
+            return false;
+        }
+        if (namesArray.length > 12) {
+            if (!confirm('Участников больше 12. Продолжить? Лучше 5-10.')) return false;
+        }
+        participants = [...namesArray];
+        currentIndex = 0;
+        currentSituation = getRandomSituation();
+        secondsLeft = 30;
+        updateTimerDisplay();
+        stopTimer();
+        updateDisplay();
+        statusMsg.innerText = `✅ Загружено ${participants.length} участников: ${participants.join(', ')}. Нажмите «Следующий участник» для старта.`;
+        return true;
+    }
+    
+    function fullReset() {
+        stopTimer();
+        participants = [];
+        currentIndex = 0;
+        currentSituation = null;
+        secondsLeft = 30;
+        updateTimerDisplay();
+        turnIndicator.innerText = '🎤 Ожидание старта';
+        roleBadge.innerText = '🎲 Ситуация';
+        situationText.innerText = 'Введите имена участников и нажмите "Загрузить участников"';
+        statusMsg.innerText = '🔄 Игра сброшена. Загрузите список заново.';
+    }
+    
+    // Добавляем удобную кнопку "Новая ситуация (этому же)"
+    function addExtraButtons() {
+        if (document.getElementById('manualRefreshBtn')) return;
+        const timerControls = document.querySelector('.timer-controls');
+        if (!timerControls) return;
+        const refreshBtn = document.createElement('button');
+        refreshBtn.id = 'manualRefreshBtn';
+        refreshBtn.innerText = '🔄 Новая ситуация (этому же)';
+        refreshBtn.className = 'action-btn';
+        refreshBtn.style.background = '#2a7f6e';
+        refreshBtn.style.marginLeft = '8px';
+        refreshBtn.onclick = () => {
+            if (!participants.length || participants.length === 0) {
+                statusMsg.innerText = 'Нет активной группы, загрузите участников';
+                return;
+            }
+            if (currentIndex >= participants.length) {
+                statusMsg.innerText = 'Игра завершена, сделайте сброс';
+                return;
+            }
+            stopTimer();
+            currentSituation = getRandomSituation();
+            updateDisplay();
+            secondsLeft = 30;
+            updateTimerDisplay();
+            statusMsg.innerText = `🃏 Ситуация обновлена для ${participants[currentIndex]}. Запустите таймер.`;
+        };
+        timerControls.appendChild(refreshBtn);
+    }
+    
+    function bindEvents() {
+        loadBtn.onclick = () => {
+            fullReset();
+            loadParticipants();
+            addExtraButtons();
+        };
+        resetGameBtn.onclick = () => {
+            fullReset();
+            addExtraButtons();
+        };
+        startTimerBtn.onclick = () => {
+            if (!participants.length) {
+                statusMsg.innerText = 'Сначала загрузите участников';
+                return;
+            }
+            if (currentIndex >= participants.length) {
+                statusMsg.innerText = 'Разминка завершена. Сбросьте игру.';
+                return;
+            }
+            if (isRunning) {
+                statusMsg.innerText = 'Таймер уже запущен!';
+                return;
+            }
+            if (secondsLeft <= 0 || secondsLeft > 30) secondsLeft = 30;
+            startTimer(secondsLeft);
+            statusMsg.innerText = `⏳ Таймер запущен! Участник ${participants[currentIndex]} убеждает.`;
+        };
+        stopTimerBtn.onclick = () => {
+            stopTimer();
+            statusMsg.innerText = '⏸ Таймер остановлен тренером. Обсудите или продолжите позже.';
+        };
+        nextParticipantBtn.onclick = () => {
+            if (!participants.length) {
+                statusMsg.innerText = 'Нет участников, загрузите список';
+                return;
+            }
+            stopTimer();
+            nextParticipant();
+            addExtraButtons();
+        };
+    }
+    
+    function init() {
+        bindEvents();
+        addExtraButtons();
+        namesInput.value = 'Анна, Дмитрий, Елена, Сергей, Ольга, Максим';
+        statusMsg.innerText = '✨ Введите имена (можно изменить) → Загрузить участников. Далее – Следующий участник.';
+        updateTimerDisplay();
+    }
+    
+    init();
+</script>
+</body>
+</html>
